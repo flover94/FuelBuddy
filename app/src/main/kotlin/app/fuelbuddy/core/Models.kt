@@ -99,12 +99,12 @@ data class Settings(
 
     companion object {
         val DEFAULT_PRODUCTS = listOf(
-            Product("gel", "Gel", "🧪", carbsG = 25.0, sodiumMg = 50.0),
-            Product("bar", "Riegel", "🍫", carbsG = 40.0, sodiumMg = 100.0),
-            Product("banana", "Banane", "🍌", carbsG = 25.0),
-            Product("sip", "Schluck Iso", "💧", carbsG = 12.0, fluidMl = 150.0, sodiumMg = 100.0),
-            Product("bottle", "Flasche Iso", "🍼", carbsG = 40.0, fluidMl = 500.0, sodiumMg = 350.0),
-            Product("water", "Wasser 150 ml", "🚰", fluidMl = 150.0),
+            Product("gel", "Gel", carbsG = 25.0, sodiumMg = 50.0),
+            Product("bar", "Riegel", carbsG = 40.0, sodiumMg = 100.0),
+            Product("banana", "Banane", carbsG = 25.0),
+            Product("sip", "Schluck Iso", carbsG = 12.0, fluidMl = 150.0, sodiumMg = 100.0),
+            Product("bottle", "Flasche Iso", carbsG = 40.0, fluidMl = 500.0, sodiumMg = 350.0),
+            Product("water", "Wasser 150 ml", fluidMl = 150.0),
         )
     }
 }

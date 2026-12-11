@@ -9,9 +9,29 @@
         <item name="android:layout_height">0dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_margin">1dp</item>
+        <item name="android:background">@color/status_neutral</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingHorizontal">10dp</item>
+    </style>
+
+    <style name="CompactIcon">
+        <item name="android:layout_width">28dp</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <style name="CompactText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">28dp</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
         <item name="android:textColor">@color/text_on_status</item>
         <item name="android:autoSizeTextType">uniform</item>
         <item name="android:autoSizeMinTextSize">9sp</item>
@@ -21,12 +41,14 @@
     <style name="CompactButton">
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_margin">1dp</item>
-        <item name="android:background">#455A64</item>
+        <item name="android:background">@color/compact_button</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_on_status</item>
         <item name="android:autoSizeTextType">uniform</item>
         <item name="android:autoSizeMinTextSize">9sp</item>
-        <item name="android:autoSizeMaxTextSize">28sp</item>
+        <item name="android:autoSizeMaxTextSize">32sp</item>
     </style>
 </resources>

@@ -55,7 +55,7 @@ class FuelDataType(
                 .distinctUntilChanged()
                 .conflate()
                 .collect { model ->
-                    emitter.updateView(FieldRenderer.render(context, kind, model))
+                    emitter.updateView(FieldRenderer.render(context, kind, model, config))
                     delay(1_000)
                 }
         }

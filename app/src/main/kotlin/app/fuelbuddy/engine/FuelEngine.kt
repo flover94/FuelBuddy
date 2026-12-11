@@ -264,7 +264,7 @@ class FuelEngine(
             updated
         }
         if (logged == null) {
-            alert(ID_FEEDBACK, context.getString(R.string.alert_no_ride), null, 3_000, R.color.alert_neutral)
+            alert(ID_FEEDBACK, context.getString(R.string.alert_no_ride), null, 3_000, R.color.alert_neutral, R.drawable.ic_fuel)
             return
         }
         emitSession(logged)
@@ -274,6 +274,7 @@ class FuelEngine(
             context.getString(R.string.alert_logged_detail, Format.int(logged.totalCarbs), Format.volume(logged.totalFluid)),
             2_500,
             R.color.alert_ok,
+            R.drawable.ic_check,
         )
         beep(BEEP_CONFIRM)
     }
@@ -288,7 +289,7 @@ class FuelEngine(
             last
         } ?: return
         ride.value?.let { emitSession(it) }
-        alert(ID_FEEDBACK, context.getString(R.string.alert_undone, removed.name), null, 2_500, R.color.alert_neutral)
+        alert(ID_FEEDBACK, context.getString(R.string.alert_undone, removed.name), null, 2_500, R.color.alert_neutral, R.drawable.ic_fuel)
     }
 
     private fun cycleProduct() {
@@ -298,7 +299,7 @@ class FuelEngine(
         val idx = products.indexOfFirst { it.id == current?.id }
         val next = products[(idx + 1).mod(products.size)]
         activeProductId.value = next.id
-        alert(ID_FEEDBACK, context.getString(R.string.alert_active_product, next.label), describe(next), 2_000, R.color.alert_neutral)
+        alert(ID_FEEDBACK, context.getString(R.string.alert_active_product, next.label), describe(next), 2_000, R.color.alert_neutral, R.drawable.ic_fuel)
     }
 
     // ---------------------------------------------------------------- Helfer
@@ -336,6 +337,7 @@ class FuelEngine(
             detail,
             s.alertDurationSec * 1000L,
             if (food) R.color.alert_food else R.color.alert_drink,
+            if (food) R.drawable.ic_carbs else R.drawable.ic_drink,
         )
         beep(if (food) BEEP_FOOD else BEEP_DRINK)
     }
@@ -346,11 +348,11 @@ class FuelEngine(
         if (p.sodiumMg > 0) add("${Format.int(p.sodiumMg)} mg Na")
     }.joinToString(" · ")
 
-    private fun alert(id: String, title: String, detail: String?, durationMs: Long, bg: Int) {
+    private fun alert(id: String, title: String, detail: String?, durationMs: Long, bg: Int, icon: Int) {
         karoo?.dispatch(
             InRideAlert(
                 id = id,
-                icon = R.drawable.ic_fuel,
+                icon = icon,
                 title = title,
                 detail = detail,
                 autoDismissMs = durationMs,

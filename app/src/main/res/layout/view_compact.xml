@@ -1,26 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kompaktfeld: drei antippbare Zeilen + Produktleiste (+ loggt, ⇄ wechselt). -->
+<!-- Kompaktfeld: drei antippbare Zeilen mit Symbol + Produktleiste (+ loggt, Pfeile wechseln). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/status_neutral"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/row_carbs"
-        style="@style/CompactRow"
-        tools:text="KH 62 / 70" />
+    <LinearLayout android:id="@+id/row_carbs" style="@style/CompactRow">
+        <ImageView android:id="@+id/ico_carbs" style="@style/CompactIcon" android:src="@drawable/ic_row_carbs" />
+        <TextView android:id="@+id/txt_carbs" style="@style/CompactText" tools:text="KH 62 / 70" />
+    </LinearLayout>
 
-    <TextView
-        android:id="@+id/row_fluid"
-        style="@style/CompactRow"
-        tools:text="💧 410 / 500" />
+    <LinearLayout android:id="@+id/row_fluid" style="@style/CompactRow">
+        <ImageView android:id="@+id/ico_fluid" style="@style/CompactIcon" android:src="@drawable/ic_row_drink" />
+        <TextView android:id="@+id/txt_fluid" style="@style/CompactText" tools:text="410 / 500" />
+    </LinearLayout>
 
-    <TextView
-        android:id="@+id/row_next"
-        style="@style/CompactRow"
-        tools:text="🍌 12:30" />
+    <LinearLayout android:id="@+id/row_next" style="@style/CompactRow">
+        <ImageView android:id="@+id/ico_next" style="@style/CompactIcon" android:src="@drawable/ic_row_timer" />
+        <TextView android:id="@+id/txt_next" style="@style/CompactText" tools:text="12:30 · Essen" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -33,13 +32,18 @@
             style="@style/CompactButton"
             android:layout_width="0dp"
             android:layout_weight="3"
-            tools:text="+ 🧪 Gel" />
+            tools:text="+ Gel" />
 
-        <TextView
+        <ImageView
             android:id="@+id/btn_cycle"
-            style="@style/CompactButton"
             android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="1dp"
             android:layout_weight="1"
-            android:text="@string/cycle_symbol" />
+            android:background="@color/compact_button"
+            android:contentDescription="@string/cycle_product"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_row_cycle" />
     </LinearLayout>
 </LinearLayout>

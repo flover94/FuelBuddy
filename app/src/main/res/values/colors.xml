@@ -15,5 +15,6 @@
     <color name="alert_neutral">#37474F</color>
     <color name="alert_text">#FFFFFF</color>
 
+    <color name="compact_button">#455A64</color>
     <color name="brand">#E65100</color>
 </resources>
