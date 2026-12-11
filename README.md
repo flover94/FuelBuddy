@@ -6,6 +6,15 @@ Alles läuft auf dem Karoo selbst. Eine Internetverbindung oder ein Konto ist ni
 
 > Inoffizielles Hobby-Projekt, nicht von Hammerhead/SRAM. Die Verbrauchswerte sind Schätzungen und ersetzen keine Ernährungsberatung.
 
+<p align="center">
+  <img src="docs/images/felder.png" width="240" alt="Datenfelder mit Ampel, Produktleiste und Countdown">
+  &nbsp;
+  <img src="docs/images/alert.png" width="240" alt="Trink-Erinnerung auf dem Karoo">
+  &nbsp;
+  <img src="docs/images/kompakt.png" width="240" alt="Alle Felder inklusive Kompaktfeld">
+</p>
+<p align="center"><sub>Datenfelder mit Ampel · Erinnerung mit empfohlener Menge · Kompaktfeld (unten) – echte Screenshots vom Karoo 3</sub></p>
+
 ## Installieren
 
 1. **APK herunterladen:** auf der Seite [Releases](https://github.com/flover94/FuelBuddy/releases/latest) die Datei `fuelbuddy.apk`.
@@ -17,6 +26,14 @@ Alles läuft auf dem Karoo selbst. Eine Internetverbindung oder ein Konto ist ni
      ```
 3. **Felder hinzufügen:** Profil öffnen → Datenseite → Feld hinzufügen → unter **FuelBuddy** ein Feld wählen.
 4. **Einstellen:** App **FuelBuddy** auf dem Karoo öffnen (Ziele, Intervalle, Produkte).
+
+<p align="center">
+  <img src="docs/images/app_ziele.png" width="180" alt="Einstellungen: Ziele">
+  <img src="docs/images/app_erinnern.png" width="180" alt="Einstellungen: Erinnerungen">
+  <img src="docs/images/app_produkte.png" width="180" alt="Einstellungen: Produkte">
+  <img src="docs/images/app_fahrten.png" width="180" alt="Fahrten-Übersicht">
+</p>
+<p align="center"><sub>Die Einstellungs-App: Ziele · Erinnerungen · Produkte · Fahrten</sub></p>
 
 ## Was es kann
 
