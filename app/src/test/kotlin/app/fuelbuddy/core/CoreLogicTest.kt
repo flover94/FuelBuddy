@@ -85,13 +85,13 @@ class CoreLogicTest {
     @Test
     fun snapshotPicksOverdueFirst() {
         val r = ride(25 * min, intakes = listOf(Intake.of(gel, 1 * min, 0.0, 0)))
-        val snap = FuelSnapshot.compute(s, r, RideStatus.RECORDING, null)
+        val snap = FuelSnapshot.compute(s, r, RideStatus.RECORDING)
         assertNotNull(snap.next)
         val next = snap.next!!
         assertEquals(IntakeKind.DRINK, next.kind)
         assertTrue(next.overdue)
         assertEquals(25.0, snap.carbs.total, 0.01)
-        assertEquals(gel.id, snap.activeProduct?.id)
+        assertEquals(gel.id, snap.foodProduct?.id)
     }
 
     @Test

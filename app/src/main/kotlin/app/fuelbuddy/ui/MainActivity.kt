@@ -55,6 +55,7 @@ import app.fuelbuddy.core.IntervalSetting
 import app.fuelbuddy.core.Product
 import app.fuelbuddy.core.RideSummary
 import app.fuelbuddy.core.Settings
+import app.fuelbuddy.core.TargetMode
 import app.fuelbuddy.data.RideStore
 import app.fuelbuddy.data.SettingsRepository
 import java.text.DateFormat
@@ -100,16 +101,50 @@ private fun MainScreen(repo: SettingsRepository, store: RideStore) {
 @Composable
 private fun TargetsTab(s: Settings, repo: SettingsRepository) {
     ScrollColumn {
-        Section("Zielraten pro Stunde")
-        Stepper("Kohlenhydrate", s.carbsPerHour, "g/h", step = 5) { v -> repo.update { it.copy(carbsPerHour = v) } }
+        Section("KH-Ziel")
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            TargetMode.entries.forEachIndexed { i, m ->
+                SegmentedButton(
+                    selected = s.targetMode == m,
+                    onClick = { repo.update { it.copy(targetMode = m) } },
+                    shape = SegmentedButtonDefaults.itemShape(i, TargetMode.entries.size),
+                ) {
+                    Text(
+                        when (m) {
+                            TargetMode.FIXED -> "Fest"
+                            TargetMode.POWER -> "Leistung"
+                            TargetMode.HEART_RATE -> "Herzfrequenz"
+                        },
+                    )
+                }
+            }
+        }
+        when (s.targetMode) {
+            TargetMode.FIXED -> Hint("Festes Ziel, unabhängig von der Belastung.")
+            TargetMode.POWER -> Hint(
+                "Ziel aus dem geschätzten KH-Verbrauch: Arbeit (kJ) vom Powermeter, Intensität = 20-min-Leistung / FTP aus deinem Karoo-Profil. " +
+                    "Ohne Powermeter automatisch über die Herzfrequenz. Das Ziel ersetzt 60 % des Verbrauchs, wird alle 5 min angepasst und ist nach oben begrenzt.",
+            )
+            TargetMode.HEART_RATE -> Hint(
+                "Ziel aus dem geschätzten KH-Verbrauch: Kalorien des Karoo, Intensität aus der Herzfrequenz (% der max. HF aus deinem Karoo-Profil). " +
+                    "Ungenauer als mit Powermeter, Werte werden mit „~“ angezeigt.",
+            )
+        }
+        if (s.targetMode == TargetMode.FIXED) {
+            Stepper("Kohlenhydrate", s.carbsPerHour, "g/h", step = 5) { v -> repo.update { it.copy(carbsPerHour = v) } }
+        } else {
+            Stepper("Startwert, bis Daten da sind", s.carbsPerHour, "g/h", step = 5) { v -> repo.update { it.copy(carbsPerHour = v) } }
+            Stepper("Höchstens (Darm-Aufnahme)", s.maxCarbsPerHour, "g/h", step = 5) { v -> repo.update { it.copy(maxCarbsPerHour = v) } }
+            Stepper("Warnung bei KH-Defizit (0 = aus)", s.deficitWarnG, "g", step = 25) { v -> repo.update { it.copy(deficitWarnG = v) } }
+            Hint("Defizit = geschätzt verbrannte KH − gegessene KH. Etwa 400–500 g sind im Körper gespeichert. Nach einer Warnung kommt die nächste erst 50 g später.")
+        }
+        Section("Weitere Zielraten pro Stunde")
         Stepper("Flüssigkeit", s.fluidPerHour, "ml/h", step = 50) { v -> repo.update { it.copy(fluidPerHour = v) } }
         Stepper("Natrium (0 = aus)", s.sodiumPerHour, "mg/h", step = 50) { v -> repo.update { it.copy(sodiumPerHour = v) } }
         Hint("Ampel in den Datenfeldern: grün ≥ 90 % des Solls bis jetzt, gelb ≥ 70 %, sonst rot. Das Soll beginnt nach der Startverzögerung.")
         Section("Aufzeichnung")
         Toggle("Werte in FIT-Datei schreiben", s.writeFit) { v -> repo.update { it.copy(writeFit = v) } }
         Hint("Developer-Fields carbs_total, fluid_total, sodium_total (pro Sekunde) und Summen/Raten in der Session. Sichtbar z. B. in intervals.icu, nicht in Strava.")
-        Section("Modus")
-        Hint("Fest (Stufe 1). Leistungs- und HF-basierte Ziele sind vorbereitet, aber noch nicht aktiv.")
         Spacer(Modifier.padding(8.dp))
         TextButton(onClick = { repo.reset() }) { Text("Alle Einstellungen zurücksetzen") }
     }
@@ -309,6 +344,7 @@ private fun RideCard(r: RideSummary, open: Boolean, onClick: () -> Unit, onDelet
             Text("${Format.duration(r.rideTimeMs)} · ${Format.km(r.distanceM)}", style = MaterialTheme.typography.bodySmall)
             Text("KH ${r.totalCarbs.roundToInt()} g (${r.carbsPerHour.roundToInt()}/${r.targetCarbsPerHour} g/h)")
             Text("Trinken ${Format.volume(r.totalFluid)} (${r.fluidPerHour.roundToInt()}/${r.targetFluidPerHour} ml/h)")
+            if (r.carbsBurned > 0) Text("Verbrannt ~${r.carbsBurned.roundToInt()} g KH · Defizit ${(r.carbsBurned - r.totalCarbs).roundToInt()} g")
             if (r.totalSodium > 0) Text("Natrium ${r.totalSodium.roundToInt()} mg (${r.sodiumPerHour.roundToInt()} mg/h)")
             if (open) {
                 HorizontalDivider(Modifier.padding(vertical = 6.dp))

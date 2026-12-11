@@ -10,13 +10,17 @@
     <string name="field_fluid_desc">Flüssigkeit pro Stunde vs. Ziel, Ampelfarbe. Tippen loggt das Standard-Getränk.</string>
     <string name="field_next">Nächste Verpflegung</string>
     <string name="field_next_desc">Countdown zur nächsten Essens- oder Trinkerinnerung. Tippen loggt passend.</string>
+    <string name="field_deficit">KH-Defizit</string>
+    <string name="field_deficit_desc">Geschätzt verbrannte minus gegessene KH (Leistungs- oder HF-Modus). Tippen loggt das Standard-Essen.</string>
     <string name="field_compact">FuelBuddy kompakt</string>
-    <string name="field_compact_desc">KH, Trinken und Countdown in einem Feld; mit Produktwahl (Pfeile) und Log-Knopf (+).</string>
+    <string name="field_compact_desc">KH und Trinken nebeneinander, darunter der Countdown. Tippen links loggt Essen, rechts Trinken.</string>
 
     <string name="action_log_food">FuelBuddy: Essen loggen</string>
     <string name="action_log_drink">FuelBuddy: Trinken loggen</string>
-    <string name="action_log_active">FuelBuddy: gewähltes Produkt loggen</string>
-    <string name="action_next_product">FuelBuddy: nächstes Produkt wählen</string>
+    <string name="action_log_active">FuelBuddy: als Nächstes Fälliges loggen</string>
+    <string name="action_next_product">FuelBuddy: Produkt für Fälliges wechseln</string>
+    <string name="action_cycle_food">FuelBuddy: Essensprodukt wechseln</string>
+    <string name="action_cycle_drink">FuelBuddy: Getränk wechseln</string>
     <string name="action_undo">FuelBuddy: letzten Eintrag löschen</string>
 
     <string name="alert_food_title">Essen: %1$d g KH</string>
@@ -25,10 +29,11 @@
     <string name="alert_climb_title">Anstieg: %1$d g KH</string>
     <string name="alert_climb_detail">In %1$s: %2$s mit %3$.1f %%</string>
     <string name="alert_status_detail">Bisher %1$s g KH · %2$s</string>
+    <string name="alert_deficit_title">Defizit %1$s g KH</string>
+    <string name="alert_deficit_detail">Jetzt essen: %1$d g KH</string>
     <string name="alert_logged">%1$s</string>
     <string name="alert_logged_detail">Gesamt %1$s g KH · %2$s</string>
     <string name="alert_undone">Gelöscht: %1$s</string>
-    <string name="alert_active_product">Gewählt: %1$s</string>
     <string name="alert_no_ride">Keine Aufzeichnung aktiv</string>
     <string name="summary_notification">%1$s g KH (%2$s g/h) · %3$s</string>
 </resources>

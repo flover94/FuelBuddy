@@ -1,49 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kompaktfeld: drei antippbare Zeilen mit Symbol + Produktleiste (+ loggt, Pfeile wechseln). -->
+<!-- Kompaktfeld: zwei Spalten (KH/h links, ml/h rechts, je antippbar) + Countdown-Zeile. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <LinearLayout android:id="@+id/row_carbs" style="@style/CompactRow">
-        <ImageView android:id="@+id/ico_carbs" style="@style/CompactIcon" android:src="@drawable/ic_row_carbs" />
-        <TextView android:id="@+id/txt_carbs" style="@style/CompactText" tools:text="KH 62 / 70" />
-    </LinearLayout>
-
-    <LinearLayout android:id="@+id/row_fluid" style="@style/CompactRow">
-        <ImageView android:id="@+id/ico_fluid" style="@style/CompactIcon" android:src="@drawable/ic_row_drink" />
-        <TextView android:id="@+id/txt_fluid" style="@style/CompactText" tools:text="410 / 500" />
-    </LinearLayout>
-
-    <LinearLayout android:id="@+id/row_next" style="@style/CompactRow">
-        <ImageView android:id="@+id/ico_next" style="@style/CompactIcon" android:src="@drawable/ic_row_timer" />
-        <TextView android:id="@+id/txt_next" style="@style/CompactText" tools:text="12:30 · Essen" />
-    </LinearLayout>
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_weight="2"
         android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/btn_log"
-            style="@style/CompactButton"
-            android:layout_width="0dp"
-            android:layout_weight="3"
-            tools:text="+ Gel" />
+        <LinearLayout android:id="@+id/col_carbs" style="@style/CompactColumn" android:layout_marginEnd="1dp">
+            <TextView android:id="@+id/carbs_value" style="@style/CompactValue" tools:text="62" />
+            <TextView android:id="@+id/carbs_sub" style="@style/CompactSub" tools:text="g KH/h · Gel" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/col_fluid" style="@style/CompactColumn" android:layout_marginStart="1dp">
+            <TextView android:id="@+id/fluid_value" style="@style/CompactValue" tools:text="410" />
+            <TextView android:id="@+id/fluid_sub" style="@style/CompactSub" tools:text="ml/h · Schluck Iso" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/row_next"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="2dp"
+        android:layout_weight="1"
+        android:background="@color/status_neutral"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
 
         <ImageView
-            android:id="@+id/btn_cycle"
-            android:layout_width="0dp"
+            android:id="@+id/ico_next"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_row_timer" />
+
+        <TextView
+            android:id="@+id/txt_next"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_margin="1dp"
-            android:layout_weight="1"
-            android:background="@color/compact_button"
-            android:contentDescription="@string/cycle_product"
-            android:padding="3dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_row_cycle" />
+            android:layout_marginStart="6dp"
+            android:autoSizeMaxTextSize="24sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeTextType="uniform"
+            android:fontFamily="sans-serif-condensed"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/text_on_status"
+            android:textStyle="bold"
+            tools:text="12:30 · Essen" />
     </LinearLayout>
 </LinearLayout>

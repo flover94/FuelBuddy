@@ -66,6 +66,7 @@ class FuelDataType(
         FieldKind.CARBS -> s.carbs.total
         FieldKind.FLUID -> s.fluid.total
         FieldKind.NEXT -> ((s.next?.remainingMs ?: 0L) / 1000L).toDouble()
+        FieldKind.DEFICIT -> s.burn?.takeUnless { it.waiting }?.deficit ?: 0.0
         FieldKind.COMPACT -> s.carbs.perHour ?: 0.0
     }
 }

@@ -1,6 +1,14 @@
-# Stufe 2 – Skizze (noch nicht implementiert)
+# Stufe 2 – Leistungs-/HF-basierte Ziele
 
-Stufe 2 wird erst nach Freigabe umgesetzt. Die Architektur ist so angelegt, dass sie ohne Umbau dazukommt.
+**Status: umgesetzt** (`core/CarbBurn.kt`, `AdaptiveTargetStrategy`, Feld `deficit`). Entscheidungen:
+
+- Defizit = geschätzt verbrannte KH − gegessene KH; Warnung ab 200 g (einstellbar, 0 = aus), danach erst wieder 50 g später.
+- Erinnerungen bleiben feste Intervalle; die empfohlene Menge folgt dem dynamischen Ziel.
+- Ziel = 60 % des Verbrauchs, mind. 30 g/h, höchstens 90 g/h (einstellbar), Anpassung alle 5 min.
+- Energie: Arbeit (kJ) vom Powermeter. Ohne Powermeter liefert der Karoo keine Kalorien (auf dem Karoo 3 geprüft),
+  daher wird die Arbeit aus HF-Intensität × FTP geschätzt (Anzeige mit „~“).
+
+Die folgende Skizze war die Planungsgrundlage; Abweichungen siehe oben.
 
 ## Andockpunkte im Code
 

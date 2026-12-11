@@ -11,8 +11,8 @@ enum class IntakeKind { FOOD, DRINK }
 enum class IntervalBasis { TIME, DISTANCE }
 
 /**
- * Wie die Zielraten bestimmt werden.
- * Stufe 1 kennt nur [FIXED]; POWER/HEART_RATE sind für Stufe 2 reserviert (siehe docs/STAGE2.md).
+ * Wie das KH-Ziel bestimmt wird: fest, aus der Leistung (Powermeter, Fallback Herzfrequenz)
+ * oder aus der Herzfrequenz (Kalorienschätzung des Karoo). Siehe [CarbBurn].
  */
 @Serializable
 enum class TargetMode { FIXED, POWER, HEART_RATE }
@@ -71,6 +71,10 @@ data class Settings(
     val climbPreempt: Boolean = true,
     val writeFit: Boolean = true,
     val targetMode: TargetMode = TargetMode.FIXED,
+    /** Obergrenze des dynamischen KH-Ziels (Darm-Aufnahme). */
+    val maxCarbsPerHour: Int = 90,
+    /** Warnung ab diesem KH-Defizit (Verbrauch − Aufnahme); 0 = aus. Nur in den dynamischen Modi. */
+    val deficitWarnG: Int = 200,
     val products: List<Product> = DEFAULT_PRODUCTS,
     val defaultFoodId: String = "gel",
     val defaultDrinkId: String = "sip",
@@ -95,6 +99,8 @@ data class Settings(
         startDelayMin = startDelayMin.coerceIn(0, 120),
         repeatAfterMin = repeatAfterMin.coerceIn(0, 60),
         alertDurationSec = alertDurationSec.coerceIn(3, 60),
+        maxCarbsPerHour = maxCarbsPerHour.coerceIn(30, 150),
+        deficitWarnG = deficitWarnG.coerceIn(0, 600),
     )
 
     companion object {
@@ -159,8 +165,25 @@ data class RideRecord(
     val lastDrinkReminder: ReminderMark? = null,
     /** Startdistanzen (m, gerundet) von Anstiegen, für die schon vorgezogen erinnert wurde. */
     val climbsAlerted: Set<Long> = emptySet(),
+    // ---- Stufe 2 (nur in den dynamischen Modi gefüllt)
+    /** Geschätzt verbrannte KH (g). */
+    val carbsBurned: Double = 0.0,
+    /** Aufsummiertes Soll mit dem jeweils gültigen dynamischen Ziel (g). */
+    val carbsExpected: Double = 0.0,
+    /** Geglättete Verbrauchsrate (g/h). */
+    val burnRatePerHour: Double? = null,
+    /** Aktuelles dynamisches KH-Ziel (g/h) und wann es gesetzt wurde (Fahrzeit). */
+    val dynamicCarbsPerHour: Double? = null,
+    val targetSetAtMs: Long? = null,
+    /** Letzter kumulierter Energiewert der Quelle (kJ bzw. kcal), für die Differenz pro Tick. */
+    val lastEnergy: Double? = null,
+    val burnSource: BurnSource? = null,
+    /** Defizit beim letzten Warn-Alert (g); 0 = noch keiner bzw. zurückgesetzt. */
+    val lastDeficitAlertG: Double = 0.0,
 ) {
     val totalCarbs: Double get() = intakes.sumOf { it.carbsG }
+    val carbsDeficit: Double get() = carbsBurned - totalCarbs
+    val hasBurnData: Boolean get() = burnSource != null
     val totalFluid: Double get() = intakes.sumOf { it.fluidMl }
     val totalSodium: Double get() = intakes.sumOf { it.sodiumMg }
 
@@ -191,6 +214,8 @@ data class RideSummary(
     val targetCarbsPerHour: Int,
     val targetFluidPerHour: Int,
     val intakes: List<Intake>,
+    /** Stufe 2: geschätzt verbrannte KH; 0 im festen Modus. */
+    val carbsBurned: Double = 0.0,
 ) {
     companion object {
         fun from(r: RideRecord, s: Settings, endedAt: Long): RideSummary {
@@ -207,9 +232,10 @@ data class RideSummary(
                 carbsPerHour = perH(r.totalCarbs),
                 fluidPerHour = perH(r.totalFluid),
                 sodiumPerHour = perH(r.totalSodium),
-                targetCarbsPerHour = s.carbsPerHour,
+                targetCarbsPerHour = r.dynamicCarbsPerHour?.toInt() ?: s.carbsPerHour,
                 targetFluidPerHour = s.fluidPerHour,
                 intakes = r.intakes,
+                carbsBurned = r.carbsBurned,
             )
         }
     }

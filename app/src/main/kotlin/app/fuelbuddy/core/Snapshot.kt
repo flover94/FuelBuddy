@@ -24,6 +24,28 @@ data class NextReminder(
         }
 }
 
+/**
+ * Stufe 2: Verbrauchsschätzung.
+ * @param estimated true bei Schätzung über die Herzfrequenz (ungenauer, Anzeige mit „~“)
+ * @param waiting Modus ist aktiv, aber vom Karoo kommen noch keine Energiedaten
+ */
+data class BurnInfo(
+    val burned: Double,
+    val deficit: Double,
+    val ratePerHour: Double?,
+    val estimated: Boolean,
+    val warnG: Int,
+    val waiting: Boolean = false,
+) {
+    val status: FuelStatus
+        get() = when {
+            waiting || warnG <= 0 -> FuelStatus.NEUTRAL
+            deficit < warnG * 0.5 -> FuelStatus.OK
+            deficit < warnG -> FuelStatus.WARN
+            else -> FuelStatus.BAD
+        }
+}
+
 /** Alles, was die Datenfelder anzeigen. Wird aus Einstellungen + Fahrtzustand berechnet. */
 data class FuelSnapshot(
     val status: RideStatus,
@@ -34,10 +56,19 @@ data class FuelSnapshot(
     val sodium: Metric,
     val nextFood: NextReminder?,
     val nextDrink: NextReminder?,
-    val activeProduct: Product?,
+    /** Gewähltes Produkt je Art (= Standardprodukt aus den Einstellungen). */
+    val foodProduct: Product?,
+    val drinkProduct: Product?,
     val intakeCount: Int,
     val lastIntake: Intake?,
+    /** null im festen Modus. */
+    val burn: BurnInfo? = null,
 ) {
+    fun product(kind: IntakeKind) = if (kind == IntakeKind.FOOD) foodProduct else drinkProduct
+
+    /** Produkt der als Nächstes fälligen Art. */
+    val activeProduct: Product? get() = product(next?.kind ?: IntakeKind.FOOD)
+
     /** Die als Nächstes fällige Erinnerung (Essen oder Trinken). */
     val next: NextReminder?
         get() {
@@ -52,16 +83,20 @@ data class FuelSnapshot(
             s: Settings,
             r: RideRecord?,
             status: RideStatus,
-            activeProductId: String?,
-            strategy: TargetStrategy = FixedTargetStrategy,
+            strategy: TargetStrategy = AdaptiveTargetStrategy,
         ): FuelSnapshot {
             val ride = r ?: RideRecord(startedAt = 0)
-            val t = strategy.targets(s, IntensityContext(ride.rideTimeMs))
-            fun metric(total: Double, rate: Double) = Metric(
+            val t = strategy.targets(s, IntensityContext(ride.rideTimeMs, ride.dynamicCarbsPerHour))
+            val dynamic = s.targetMode != TargetMode.FIXED && ride.hasBurnData
+            fun metric(total: Double, rate: Double, expected: Double? = null) = Metric(
                 total = total,
                 perHour = TargetEvaluator.perHour(total, ride.rideTimeMs),
                 targetPerHour = rate,
-                status = if (r == null) FuelStatus.NEUTRAL else TargetEvaluator.status(total, rate, ride.rideTimeMs, s.startDelayMin),
+                status = when {
+                    r == null -> FuelStatus.NEUTRAL
+                    expected != null -> TargetEvaluator.statusVsExpected(total, expected, rate)
+                    else -> TargetEvaluator.status(total, rate, ride.rideTimeMs, s.startDelayMin)
+                },
             )
             fun next(kind: IntakeKind): NextReminder? {
                 if (r == null) return null
@@ -77,14 +112,27 @@ data class FuelSnapshot(
                 status = if (r == null) RideStatus.IDLE else status,
                 rideTimeMs = ride.rideTimeMs,
                 distanceM = ride.distanceM,
-                carbs = metric(ride.totalCarbs, t.carbsPerHour),
+                carbs = metric(ride.totalCarbs, t.carbsPerHour, ride.carbsExpected.takeIf { dynamic }),
                 fluid = metric(ride.totalFluid, t.fluidPerHour),
                 sodium = metric(ride.totalSodium, t.sodiumPerHour),
                 nextFood = next(IntakeKind.FOOD),
                 nextDrink = next(IntakeKind.DRINK),
-                activeProduct = s.product(activeProductId) ?: s.defaultFood,
+                foodProduct = s.defaultFood,
+                drinkProduct = s.defaultDrink,
                 intakeCount = ride.intakes.size,
                 lastIntake = ride.intakes.lastOrNull(),
+                burn = if (r != null && s.targetMode != TargetMode.FIXED) {
+                    BurnInfo(
+                        burned = ride.carbsBurned,
+                        deficit = ride.carbsDeficit,
+                        ratePerHour = ride.burnRatePerHour,
+                        estimated = ride.burnSource == BurnSource.HEART_RATE,
+                        warnG = s.deficitWarnG,
+                        waiting = !ride.hasBurnData,
+                    )
+                } else {
+                    null
+                },
             )
         }
 
@@ -98,9 +146,11 @@ data class FuelSnapshot(
             sodium = Metric(400.0, 250.0, s.sodiumPerHour.toDouble(), FuelStatus.NEUTRAL),
             nextFood = NextReminder(IntakeKind.FOOD, 12 * 60_000L + 30_000, null, IntervalBasis.TIME),
             nextDrink = NextReminder(IntakeKind.DRINK, 4 * 60_000L + 5_000, null, IntervalBasis.TIME),
-            activeProduct = s.defaultFood,
+            foodProduct = s.defaultFood,
+            drinkProduct = s.defaultDrink,
             intakeCount = 6,
             lastIntake = null,
+            burn = BurnInfo(burned = 260.0, deficit = 162.0, ratePerHour = 150.0, estimated = false, warnG = s.deficitWarnG),
         )
     }
 }

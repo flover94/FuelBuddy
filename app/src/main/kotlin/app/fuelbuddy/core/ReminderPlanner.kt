@@ -91,7 +91,13 @@ object ReminderPlanner {
             IntakeKind.DRINK -> targets.fluidPerHour to r.totalFluid
         }
         val perInterval = rate * intervalHours
-        val deficit = TargetEvaluator.expected(rate, r.rideTimeMs, s.startDelayMin) - actual
+        // Rückstand gegenüber dem Soll; im dynamischen Modus das aufsummierte Soll.
+        val expected = if (kind == IntakeKind.FOOD && s.targetMode != TargetMode.FIXED && r.hasBurnData) {
+            r.carbsExpected
+        } else {
+            TargetEvaluator.expected(rate, r.rideTimeMs, s.startDelayMin)
+        }
+        val deficit = expected - actual
         val amount = max(perInterval, deficit).coerceAtMost(perInterval * 2)
         return (Math.round(amount / 5.0) * 5).toInt()
     }

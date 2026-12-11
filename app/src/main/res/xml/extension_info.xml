@@ -24,6 +24,12 @@
         graphical="true"
         icon="@drawable/ic_row_timer" />
     <DataType
+        typeId="deficit"
+        displayName="@string/field_deficit"
+        description="@string/field_deficit_desc"
+        graphical="true"
+        icon="@drawable/ic_row_fuel" />
+    <DataType
         typeId="compact"
         displayName="@string/field_compact"
         description="@string/field_compact_desc"
@@ -33,5 +39,7 @@
     <BonusAction actionId="log-drink" displayName="@string/action_log_drink" />
     <BonusAction actionId="log-active" displayName="@string/action_log_active" />
     <BonusAction actionId="next-product" displayName="@string/action_next_product" />
+    <BonusAction actionId="cycle-food" displayName="@string/action_cycle_food" />
+    <BonusAction actionId="cycle-drink" displayName="@string/action_cycle_drink" />
     <BonusAction actionId="undo" displayName="@string/action_undo" />
 </ExtensionInfo>

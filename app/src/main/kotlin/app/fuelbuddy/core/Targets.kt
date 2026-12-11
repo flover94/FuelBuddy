@@ -10,16 +10,12 @@ data class Targets(
 )
 
 /**
- * Momentane Belastungsdaten. In Stufe 1 nur Fahrzeit; Stufe 2 füllt Leistung/HF
- * aus den SDK-Streams (POWER, HEART_RATE) und dem UserProfile (FTP, HFmax).
+ * Momentane Belastungsdaten: Fahrzeit und (Stufe 2) das aus dem Verbrauch abgeleitete
+ * KH-Ziel, siehe [BurnTracker].
  */
 data class IntensityContext(
     val rideTimeMs: Long,
-    val avgPowerW: Double? = null,
-    val workKj: Double? = null,
-    val ftp: Int? = null,
-    val avgHeartRate: Double? = null,
-    val maxHr: Int? = null,
+    val dynamicCarbsPerHour: Double? = null,
 )
 
 /**
@@ -38,6 +34,18 @@ object FixedTargetStrategy : TargetStrategy {
         fluidPerHour = settings.fluidPerHour.toDouble(),
         sodiumPerHour = settings.sodiumPerHour.toDouble(),
     )
+}
+
+/**
+ * Stufe 2: KH-Ziel aus dem geschätzten Verbrauch, solange eines vorliegt (sonst fest).
+ * Trinken und Natrium bleiben fest.
+ */
+object AdaptiveTargetStrategy : TargetStrategy {
+    override fun targets(settings: Settings, ctx: IntensityContext): Targets {
+        val fixed = FixedTargetStrategy.targets(settings, ctx)
+        val dynamic = ctx.dynamicCarbsPerHour.takeIf { settings.targetMode != TargetMode.FIXED }
+        return if (dynamic == null) fixed else fixed.copy(carbsPerHour = dynamic)
+    }
 }
 
 /** Ampelstatus eines Werts gegenüber dem Soll. */
@@ -60,9 +68,12 @@ object TargetEvaluator {
      * Bewertet die kumulierte Aufnahme gegen das Soll bis jetzt. Das ist robuster als die
      * reine Stundenrate, die direkt nach einem Gel kurz extrem hoch ist.
      */
-    fun status(actual: Double, ratePerHour: Double, rideTimeMs: Long, startDelayMin: Int): FuelStatus {
+    fun status(actual: Double, ratePerHour: Double, rideTimeMs: Long, startDelayMin: Int): FuelStatus =
+        statusVsExpected(actual, expected(ratePerHour, rideTimeMs, startDelayMin), ratePerHour)
+
+    /** Wie [status], aber mit bereits aufsummiertem Soll (dynamisches Ziel). */
+    fun statusVsExpected(actual: Double, expected: Double, ratePerHour: Double): FuelStatus {
         if (ratePerHour <= 0) return FuelStatus.NEUTRAL
-        val expected = expected(ratePerHour, rideTimeMs, startDelayMin)
         // Erst bewerten, wenn das Soll mindestens einer Viertelstunde entspricht.
         if (expected < ratePerHour * 0.25) return if (actual > 0) FuelStatus.OK else FuelStatus.NEUTRAL
         val ratio = actual / expected

@@ -14,7 +14,6 @@ import app.fuelbuddy.core.ReminderPlanner
 import app.fuelbuddy.core.RideRecord
 import app.fuelbuddy.core.RideStatus
 import app.fuelbuddy.core.RideSummary
-import app.fuelbuddy.core.FixedTargetStrategy
 import app.fuelbuddy.core.Settings
 import app.fuelbuddy.core.TargetStrategy
 import app.fuelbuddy.data.RideStore
@@ -49,6 +48,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import app.fuelbuddy.core.AdaptiveTargetStrategy
+import app.fuelbuddy.core.BurnSource
+import app.fuelbuddy.core.BurnTracker
+import app.fuelbuddy.core.EnergySample
+import app.fuelbuddy.core.RiderProfile
+import app.fuelbuddy.core.TargetMode
+import io.hammerhead.karooext.models.UserProfile
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import timber.log.Timber
 import kotlin.math.roundToInt
 
@@ -59,6 +67,8 @@ enum class FuelAction(val id: String) {
     LOG_ACTIVE("log-active"),
     LOG_NEXT("log-next"),
     NEXT_PRODUCT("next-product"),
+    CYCLE_FOOD("cycle-food"),
+    CYCLE_DRINK("cycle-drink"),
     UNDO("undo"),
     ;
 
@@ -84,11 +94,13 @@ class FuelEngine(
     private val mutex = Mutex()
 
     /** Stufe 2: hier je nach settings.targetMode eine leistungs-/HF-basierte Strategie wählen. */
-    private val strategy: TargetStrategy = FixedTargetStrategy
+    private val strategy: TargetStrategy = AdaptiveTargetStrategy
+
+    /** FTP und max. HF aus dem Karoo-Profil (Stufe 2). */
+    @Volatile private var profile: RiderProfile? = null
 
     private val ride = MutableStateFlow(store.loadCurrent())
     private val status = MutableStateFlow(RideStatus.IDLE)
-    private val activeProductId = MutableStateFlow<String?>(null)
     private val fit = MutableSharedFlow<FitEffect>(extraBufferCapacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private var karoo: KarooSystemService? = null
@@ -97,12 +109,12 @@ class FuelEngine(
     val fitEffects: SharedFlow<FitEffect> = fit
 
     val snapshot: StateFlow<FuelSnapshot> =
-        combine(settingsRepo.settings, ride, status, activeProductId) { s, r, st, ap ->
-            FuelSnapshot.compute(s, r, st, ap, strategy)
+        combine(settingsRepo.settings, ride, status) { s, r, st ->
+            FuelSnapshot.compute(s, r, st, strategy)
         }.stateIn(
             scope,
             SharingStarted.Eagerly,
-            FuelSnapshot.compute(settingsRepo.current, ride.value, status.value, null, strategy),
+            FuelSnapshot.compute(settingsRepo.current, ride.value, status.value, strategy),
         )
 
     private val settings: Settings get() = settingsRepo.current
@@ -112,11 +124,15 @@ class FuelEngine(
         this.karoo = karoo
         return scope.launch {
             launch { karoo.consumerFlow<RideState>().collect { onRideState(it) } }
+            launch { karoo.consumerFlow<UserProfile>().collect { profile = RiderProfile(it.ftp, it.maxHr, it.weight.toDouble()) } }
             launch {
-                status.map { it != RideStatus.IDLE }
-                    .distinctUntilChanged()
-                    .flatMapLatest { active -> if (active) tickFlow(karoo) else emptyFlow<Pair<Long, Double?>>() }
-                    .collect { (t, d) -> onTick(t, d) }
+                // Nur während einer Aufzeichnung abonnieren; Energie-Streams nur im dynamischen Modus.
+                combine(
+                    status.map { it != RideStatus.IDLE }.distinctUntilChanged(),
+                    settingsRepo.settings.map { it.targetMode != TargetMode.FIXED }.distinctUntilChanged(),
+                ) { active, dynamic -> active to dynamic }
+                    .flatMapLatest { (active, dynamic) -> if (active) tickFlow(karoo, dynamic) else emptyFlow() }
+                    .collect { onTick(it) }
             }
             launch { routePositionFlow(karoo).collect { (pos, climbs) -> onRoutePosition(pos, climbs) } }
         }
@@ -128,11 +144,25 @@ class FuelEngine(
 
     // ---------------------------------------------------------------- Streams
 
-    private fun tickFlow(karoo: KarooSystemService) = combine(
-        // ELAPSED_TIME = "Ride Time" (ms, ohne Pausen)
-        karoo.singleValueFlow(DataType.Type.ELAPSED_TIME).mapNotNull { it },
-        karoo.singleValueFlow(DataType.Type.DISTANCE).onStart { emit(null) },
-    ) { t, d -> t.toLong() to d }
+    private data class Tick(val rideTimeMs: Long, val distanceM: Double?, val energy: EnergySample?)
+
+    private fun tickFlow(karoo: KarooSystemService, dynamic: Boolean): Flow<Tick> {
+        val base = combine(
+            // ELAPSED_TIME = "Ride Time" (ms, ohne Pausen)
+            karoo.singleValueFlow(DataType.Type.ELAPSED_TIME).mapNotNull { it },
+            karoo.singleValueFlow(DataType.Type.DISTANCE).onStart { emit(null) },
+        ) { t, d -> Tick(t.toLong(), d, null) }
+        if (!dynamic) return base
+        val energy = combine(
+            karoo.singleValueFlow(DataType.Type.ENERGY_OUTPUT).onStart { emit(null) },
+            karoo.singleValueFlow(DataType.Type.CALORIES).onStart { emit(null) },
+            karoo.singleValueFlow(DataType.Type.SMOOTHED_20M_AVERAGE_POWER).onStart { emit(null) },
+            karoo.singleValueFlow(DataType.Type.HEART_RATE).onStart { emit(null) },
+        ) { kj, kcal, p20, hr -> EnergySample(kj, kcal, p20, hr) }
+        // Takt bleibt die Fahrzeit: Energie-Updates allein lösen keinen Tick aus.
+        return combine(base, energy) { tick, e -> tick.copy(energy = e) }
+            .distinctUntilChangedBy { it.rideTimeMs }
+    }
 
     private data class RouteClimbs(val climbs: List<OnNavigationState.NavigationState.Climb>)
 
@@ -164,7 +194,6 @@ class FuelEngine(
             if (newStatus == RideStatus.IDLE) {
                 current?.let { finishRide(it) }
                 ride.value = null
-                activeProductId.value = null
             } else if (current == null) {
                 val fresh = RideRecord(startedAt = System.currentTimeMillis())
                 ride.value = fresh
@@ -176,13 +205,19 @@ class FuelEngine(
         Timber.d("RideState $state")
     }
 
-    private suspend fun onTick(rideTimeMs: Long, distanceM: Double?) {
+    private suspend fun onTick(tick: Tick) {
         mutex.withLock {
             val r = ride.value ?: return
-            var updated = r.copy(rideTimeMs = rideTimeMs, distanceM = distanceM ?: r.distanceM)
+            val s = settings
+            val recording = status.value == RideStatus.RECORDING
+            var updated = r
+            if (tick.energy != null) {
+                val dt = (tick.rideTimeMs - r.rideTimeMs).takeIf { it in 1..MAX_TICK_GAP_MS } ?: 0L
+                updated = BurnTracker.step(updated, s, tick.energy, profile, dt, recording)
+            }
+            updated = updated.copy(rideTimeMs = tick.rideTimeMs, distanceM = tick.distanceM ?: r.distanceM)
             var changed = false
-            if (status.value == RideStatus.RECORDING) {
-                val s = settings
+            if (recording) {
                 val foodDue = isDue(IntakeKind.FOOD, s, updated)
                 val drinkDue = isDue(IntakeKind.DRINK, s, updated)
                 if (foodDue || drinkDue) {
@@ -195,10 +230,11 @@ class FuelEngine(
                     if (drink) updated = updated.withReminder(IntakeKind.DRINK, mark)
                     changed = true
                 }
+                deficitWarning(s, updated)?.let { updated = it; changed = true }
                 if (s.writeFit) fit.tryEmit(FitFields.record(updated))
             }
             ride.value = updated
-            if (changed || rideTimeMs - lastPersistMs > 60_000) persist(updated)
+            if (changed || tick.rideTimeMs - lastPersistMs > 60_000) persist(updated)
         }
     }
 
@@ -244,12 +280,10 @@ class FuelEngine(
             when (action) {
                 FuelAction.LOG_FOOD -> s.defaultFood?.let { log(it) }
                 FuelAction.LOG_DRINK -> s.defaultDrink?.let { log(it) }
-                FuelAction.LOG_ACTIVE -> snapshot.value.activeProduct?.let { log(it) }
-                FuelAction.LOG_NEXT -> {
-                    val kind = snapshot.value.next?.kind ?: IntakeKind.FOOD
-                    (if (kind == IntakeKind.FOOD) s.defaultFood else s.defaultDrink)?.let { log(it) }
-                }
-                FuelAction.NEXT_PRODUCT -> cycleProduct()
+                FuelAction.LOG_ACTIVE, FuelAction.LOG_NEXT -> snapshot.value.activeProduct?.let { log(it) }
+                FuelAction.NEXT_PRODUCT -> cycleProduct(snapshot.value.next?.kind ?: IntakeKind.FOOD)
+                FuelAction.CYCLE_FOOD -> cycleProduct(IntakeKind.FOOD)
+                FuelAction.CYCLE_DRINK -> cycleProduct(IntakeKind.DRINK)
                 FuelAction.UNDO -> undo()
             }
         }
@@ -293,14 +327,16 @@ class FuelEngine(
         alert(ID_FEEDBACK, context.getString(R.string.alert_undone, removed.name), null, 2_500, R.color.alert_neutral, R.drawable.ic_row_fuel)
     }
 
-    private fun cycleProduct() {
-        val products = settings.products
+    /** Wechselt das Standardprodukt der Art (bleibt gespeichert, wie in den Einstellungen gewählt). */
+    private fun cycleProduct(kind: IntakeKind) {
+        val s = settings
+        val food = kind == IntakeKind.FOOD
+        val products = s.products.filter { if (food) it.resetsFood else it.resetsDrink }
         if (products.isEmpty()) return
-        val current = snapshot.value.activeProduct
-        val idx = products.indexOfFirst { it.id == current?.id }
-        val next = products[(idx + 1).mod(products.size)]
-        activeProductId.value = next.id
-        alert(ID_FEEDBACK, context.getString(R.string.alert_active_product, next.label), describe(next), 2_000, R.color.alert_neutral, R.drawable.ic_row_fuel)
+        val current = if (food) s.defaultFood else s.defaultDrink
+        val next = products[(products.indexOfFirst { it.id == current?.id } + 1).mod(products.size)]
+        settingsRepo.update { if (food) it.copy(defaultFoodId = next.id) else it.copy(defaultDrinkId = next.id) }
+        alert(ID_FEEDBACK, next.label, describe(next), 1_500, R.color.alert_neutral, if (food) R.drawable.ic_row_carbs else R.drawable.ic_row_drink)
     }
 
     // ---------------------------------------------------------------- Helfer
@@ -318,7 +354,7 @@ class FuelEngine(
     }
 
     private fun remind(food: Boolean, drink: Boolean, s: Settings, r: RideRecord, climbNote: Pair<Double, String>?) {
-        val targets = strategy.targets(s, IntensityContext(r.rideTimeMs))
+        val targets = strategy.targets(s, IntensityContext(r.rideTimeMs, r.dynamicCarbsPerHour))
         val carbs = ReminderPlanner.suggestedAmount(IntakeKind.FOOD, s, targets, r)
         val fluid = ReminderPlanner.suggestedAmount(IntakeKind.DRINK, s, targets, r)
         val title = when {
@@ -341,6 +377,31 @@ class FuelEngine(
             if (food) R.drawable.ic_row_carbs else R.drawable.ic_row_drink,
         )
         beep(if (food) BEEP_FOOD else BEEP_DRINK)
+    }
+
+    /**
+     * Warnt, wenn das KH-Defizit die Schwelle erreicht; danach erst wieder 50 g später.
+     * Sinkt das Defizit deutlich unter die Schwelle, ist die nächste Überschreitung wieder neu.
+     */
+    private fun deficitWarning(s: Settings, r: RideRecord): RideRecord? {
+        if (s.targetMode == TargetMode.FIXED || s.deficitWarnG <= 0 || !r.hasBurnData) return null
+        val deficit = r.carbsDeficit
+        if (r.lastDeficitAlertG > 0 && deficit < s.deficitWarnG - DEFICIT_REARM_G) return r.copy(lastDeficitAlertG = 0.0)
+        val threshold = if (r.lastDeficitAlertG > 0) r.lastDeficitAlertG + DEFICIT_REARM_G else s.deficitWarnG.toDouble()
+        if (deficit < threshold) return null
+        val targets = strategy.targets(s, IntensityContext(r.rideTimeMs, r.dynamicCarbsPerHour))
+        val amount = ReminderPlanner.suggestedAmount(IntakeKind.FOOD, s, targets, r)
+        val tilde = if (r.burnSource == BurnSource.HEART_RATE) "~" else ""
+        alert(
+            ID_DEFICIT,
+            context.getString(R.string.alert_deficit_title, tilde + Format.int(deficit)),
+            context.getString(R.string.alert_deficit_detail, amount),
+            s.alertDurationSec * 1000L,
+            R.color.alert_bad,
+            R.drawable.ic_row_carbs,
+        )
+        beep(BEEP_FOOD)
+        return r.copy(lastDeficitAlertG = deficit)
     }
 
     private fun describe(p: Product): String = buildList {
@@ -401,6 +462,11 @@ class FuelEngine(
         const val ID_FOOD = "fuelbuddy-food"
         const val ID_DRINK = "fuelbuddy-drink"
         const val ID_FEEDBACK = "fuelbuddy-feedback"
+        const val ID_DEFICIT = "fuelbuddy-deficit"
+
+        /** Größere Sprünge der Fahrzeit (z. B. nach Neustart) nicht als Verbrauchszeit werten. */
+        private const val MAX_TICK_GAP_MS = 10_000L
+        private const val DEFICIT_REARM_G = 50.0
 
         private const val MERGE_WINDOW_MS = 2 * 60_000L
         private const val CLIMB_LOOKAHEAD_M = 1_500.0

@@ -25,13 +25,18 @@ object FitFields {
     val sodiumPerHour = DeveloperField(5, FLOAT32, "sodium_per_hour", "mg/h")
     val intakeCount = DeveloperField(6, UINT16, "intake_count", "")
 
+    /** Stufe 2: geschätzt verbrannte KH (nur im Leistungs-/HF-Modus). */
+    val carbsBurned = DeveloperField(7, FLOAT32, "carbs_burned_est", "g")
+
     fun record(r: RideRecord) = WriteToRecordMesg(
         listOf(
             FieldValue(carbsTotal, r.totalCarbs),
             FieldValue(fluidTotal, r.totalFluid),
             FieldValue(sodiumTotal, r.totalSodium),
-        ),
+        ) + burned(r),
     )
+
+    private fun burned(r: RideRecord) = if (r.hasBurnData) listOf(FieldValue(carbsBurned, r.carbsBurned)) else emptyList()
 
     fun session(r: RideRecord): WriteToSessionMesg {
         fun perH(v: Double) = TargetEvaluator.perHour(v, r.rideTimeMs) ?: 0.0
@@ -44,7 +49,7 @@ object FitFields {
                 FieldValue(fluidPerHour, perH(r.totalFluid)),
                 FieldValue(sodiumPerHour, perH(r.totalSodium)),
                 FieldValue(intakeCount, r.intakes.size.toDouble()),
-            ),
+            ) + burned(r),
         )
     }
 }
