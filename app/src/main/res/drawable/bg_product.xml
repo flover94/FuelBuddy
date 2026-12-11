@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Abgesetzte Tippzone "Produkt wechseln": dunkler Schleier über der Ampelfarbe -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#4D000000" />
-    <corners android:topRightRadius="8dp" />
+    <solid android:color="#59000000" />
+    <corners android:topRightRadius="12dp" />
 </shape>

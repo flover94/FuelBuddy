@@ -51,10 +51,10 @@ Alles läuft auf dem Karoo selbst. Eine Internetverbindung oder ein Konto ist ni
 | **KH / Stunde** | `62 / 70` g/h, Ampelfarbe | loggt das gewählte Essen |
 | **Trinken / Stunde** | `410 / 500` ml/h, Ampelfarbe | loggt das gewählte Getränk |
 | **Nächste Verpflegung** | Countdown `12:30` bzw. `JETZT` | loggt, was fällig ist |
-| **KH-Defizit** | verbrannt − gegessen, z. B. `−180 g` | loggt das gewählte Essen |
+| **KH-Defizit** | verbrannt − gegessen, z. B. `−180 g` | nur Anzeige, kein Tipp |
 | **FuelBuddy kompakt** | KH und Trinken nebeneinander + Countdown | links Essen, rechts Trinken |
 
-In den großen Feldern ist unten links eine **Produktleiste** (`⇄ Gel`): Tippen wechselt das Produkt (Gel → Riegel → Banane …).
+In den Feldern „KH / Stunde“, „Trinken / Stunde“ und „Nächste Verpflegung“ ist unten links eine **Produktleiste** (`⇄ Gel`): Tippen wechselt das Produkt (Gel → Riegel → Banane …). Der Rest des Felds loggt das gewählte Produkt.
 
 **Ampel:** grün ab 90 % des Solls bis jetzt, gelb ab 70 %, sonst rot.
 
@@ -111,6 +111,10 @@ app/src/main/kotlin/app/fuelbuddy/
   ui/          Einstellungs-App (Compose)
 docs/STAGE2.md Hintergrund zur Verbrauchsschätzung
 ```
+
+## Änderungen
+
+Was in welcher Version neu ist, steht im [CHANGELOG](CHANGELOG.md) und bei den [Releases](https://github.com/flover94/FuelBuddy/releases).
 
 ## Lizenz
 

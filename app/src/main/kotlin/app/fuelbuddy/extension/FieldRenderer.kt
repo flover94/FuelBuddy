@@ -2,6 +2,8 @@ package app.fuelbuddy.extension
 
 import android.app.PendingIntent
 import android.content.Context
+import android.util.TypedValue
+import android.os.Build
 import android.content.Intent
 import android.view.Gravity
 import android.view.View
@@ -18,12 +20,15 @@ import app.fuelbuddy.core.RideStatus
 import app.fuelbuddy.engine.FuelAction
 import io.hammerhead.karooext.models.ViewConfig
 
-/** Die Datenfelder der Extension. typeId muss zu res/xml/extension_info.xml passen. */
-enum class FieldKind(val typeId: String, val tapAction: FuelAction) {
+/**
+ * Die Datenfelder der Extension. typeId muss zu res/xml/extension_info.xml passen.
+ * tapAction null = reines Anzeigefeld (kein Tipp, keine Produktleiste).
+ */
+enum class FieldKind(val typeId: String, val tapAction: FuelAction?) {
     CARBS("carbs", FuelAction.LOG_FOOD),
     FLUID("fluid", FuelAction.LOG_DRINK),
     NEXT("next", FuelAction.LOG_NEXT),
-    DEFICIT("deficit", FuelAction.LOG_FOOD),
+    DEFICIT("deficit", null),
     COMPACT("compact", FuelAction.LOG_NEXT),
 }
 
@@ -47,6 +52,9 @@ data class FieldModel(
  * Große Einzelfelder haben unten links eine Produktleiste als zweite Tippzone.
  */
 object FieldRenderer {
+
+    /** Höhe der Unterzeile in Feldern ohne Produktleiste (Karoo 3; ältere Geräte behalten die Leistenhöhe). */
+    private const val SUB_ONLY_HEIGHT_DP = 18f
 
     /** Feldhöhe unter einem Viertel des Rasters (60) → nur eine Zeile, keine Produktleiste. */
     fun isSmall(config: ViewConfig) = config.gridSize.second < 15
@@ -79,8 +87,6 @@ object FieldRenderer {
             FieldKind.DEFICIT -> FieldModel(
                 listOf(if (idle) idleCell() else deficitCell(s)),
                 small,
-                s.foodProduct?.label,
-                FuelAction.CYCLE_FOOD,
             )
             FieldKind.COMPACT -> when {
                 idle -> FieldModel(listOf(Cell("FuelBuddy", "keine Fahrt", FuelStatus.NEUTRAL)), true)
@@ -138,11 +144,16 @@ object FieldRenderer {
                         setInt(R.id.product_icon, "setColorFilter", fg)
                         if (tap) setOnClickPendingIntent(R.id.product, pending(context, m.cycle))
                     } else {
-                        setViewVisibility(R.id.product, View.INVISIBLE)
+                        // Ohne Leiste: Unterzeile über die ganze Breite und niedriger, damit der Wert mehr Platz hat
+                        setViewVisibility(R.id.product, View.GONE)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            setViewLayoutHeight(R.id.bottom, SUB_ONLY_HEIGHT_DP, TypedValue.COMPLEX_UNIT_DIP)
+                        }
                     }
                 }
                 setInt(R.id.root, "setBackgroundResource", bgRes(cell.status))
-                if (tap) setOnClickPendingIntent(R.id.root, pending(context, kind.tapAction))
+                val action = kind.tapAction
+                if (tap && action != null) setOnClickPendingIntent(R.id.root, pending(context, action))
             }
         }
         return views
