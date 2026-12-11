@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ExtensionInfo
+    displayName="@string/extension_name"
+    icon="@drawable/ic_fuel"
+    id="fuelbuddy"
+    scansDevices="false"
+    fitFile="true">
+    <DataType
+        typeId="carbs"
+        displayName="@string/field_carbs"
+        description="@string/field_carbs_desc"
+        graphical="true"
+        icon="@drawable/ic_carbs" />
+    <DataType
+        typeId="fluid"
+        displayName="@string/field_fluid"
+        description="@string/field_fluid_desc"
+        graphical="true"
+        icon="@drawable/ic_drink" />
+    <DataType
+        typeId="next"
+        displayName="@string/field_next"
+        description="@string/field_next_desc"
+        graphical="true"
+        icon="@drawable/ic_timer" />
+    <DataType
+        typeId="compact"
+        displayName="@string/field_compact"
+        description="@string/field_compact_desc"
+        graphical="true"
+        icon="@drawable/ic_fuel" />
+    <BonusAction actionId="log-food" displayName="@string/action_log_food" />
+    <BonusAction actionId="log-drink" displayName="@string/action_log_drink" />
+    <BonusAction actionId="log-active" displayName="@string/action_log_active" />
+    <BonusAction actionId="next-product" displayName="@string/action_next_product" />
+    <BonusAction actionId="undo" displayName="@string/action_undo" />
+</ExtensionInfo>

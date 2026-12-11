@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ampel für Datenfelder: kräftig und kontrastreich für Sonnenlicht -->
+    <color name="status_ok">#1B7F3B</color>
+    <color name="status_warn">#F2B705</color>
+    <color name="status_bad">#C62828</color>
+    <color name="status_neutral">#263238</color>
+    <color name="text_on_status">#FFFFFF</color>
+    <color name="text_on_warn">#111111</color>
+
+    <!-- In-Ride-Alerts -->
+    <color name="alert_food">#E65100</color>
+    <color name="alert_drink">#0D47A1</color>
+    <color name="alert_ok">#1B7F3B</color>
+    <color name="alert_neutral">#37474F</color>
+    <color name="alert_text">#FFFFFF</color>
+
+    <color name="brand">#E65100</color>
+</resources>

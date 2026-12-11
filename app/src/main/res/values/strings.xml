@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FuelBuddy</string>
+    <string name="extension_name">FuelBuddy</string>
+    <string name="cycle_symbol" translatable="false">⇄</string>
+
+    <string name="field_carbs">KH / Stunde</string>
+    <string name="field_carbs_desc">Kohlenhydrate pro Stunde vs. Ziel, Ampelfarbe. Tippen loggt das Standard-Essen.</string>
+    <string name="field_fluid">Trinken / Stunde</string>
+    <string name="field_fluid_desc">Flüssigkeit pro Stunde vs. Ziel, Ampelfarbe. Tippen loggt das Standard-Getränk.</string>
+    <string name="field_next">Nächste Verpflegung</string>
+    <string name="field_next_desc">Countdown zur nächsten Essens- oder Trinkerinnerung. Tippen loggt passend.</string>
+    <string name="field_compact">FuelBuddy kompakt</string>
+    <string name="field_compact_desc">KH, Trinken und Countdown in einem Feld; mit Produktwahl (⇄) und Log-Knopf (+).</string>
+
+    <string name="action_log_food">FuelBuddy: Essen loggen</string>
+    <string name="action_log_drink">FuelBuddy: Trinken loggen</string>
+    <string name="action_log_active">FuelBuddy: gewähltes Produkt loggen</string>
+    <string name="action_next_product">FuelBuddy: nächstes Produkt wählen</string>
+    <string name="action_undo">FuelBuddy: letzten Eintrag löschen</string>
+
+    <string name="alert_food_title">🍌 Essen – Ziel %1$d g KH</string>
+    <string name="alert_drink_title">💧 Trinken – Ziel %1$d ml</string>
+    <string name="alert_both_title">🍌 %1$d g KH + 💧 %2$d ml</string>
+    <string name="alert_climb_title">⛰ Anstieg in %1$s – jetzt %2$d g KH</string>
+    <string name="alert_climb_detail">%1$s mit %2$.1f %% – vorher essen</string>
+    <string name="alert_status_detail">Bisher %1$s g KH · %2$s · Feld antippen zum Loggen</string>
+    <string name="alert_logged">✔ %1$s</string>
+    <string name="alert_logged_detail">Gesamt %1$s g KH · %2$s</string>
+    <string name="alert_undone">↩ Gelöscht: %1$s</string>
+    <string name="alert_active_product">Gewählt: %1$s</string>
+    <string name="alert_no_ride">Keine Aufzeichnung aktiv</string>
+    <string name="summary_notification">%1$s g KH (%2$s g/h) · %3$s</string>
+</resources>

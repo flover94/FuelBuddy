@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Orangefarbener Kreis mit weißem Symbol: auf hellem und dunklem Grund sichtbar -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#E65100"
+        android:pathData="M12,0A12,12 0,1 1,12,24A12,12 0,1 1,12,0z" />
+    <group android:scaleX="0.65" android:scaleY="0.65" android:pivotX="12" android:pivotY="12">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M12,2c-5.33,4.55 -8,8.48 -8,11.8c0,4.98 3.8,8.2 8,8.2s8,-3.22 8,-8.2C20,10.48 17.33,6.55 12,2z" />
+    </group>
+</vector>
