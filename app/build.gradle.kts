@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -13,14 +15,28 @@ android {
         applicationId = "app.fuelbuddy"
         minSdk = 26 // Karoo 2 (Android 8.1 = API 27) und Karoo 3; nötig für Autosize-Text
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 10
+        versionName = "1.0.0"
+    }
+
+    // Offizielle Releases: eigener Schlüssel aus .signing/keystore.properties (nicht im Repo).
+    // Fehlt die Datei (z. B. beim Selbstbauen), wird mit dem Debug-Key signiert.
+    val keystoreFile = rootProject.file(".signing/keystore.properties")
+    val releaseSigning = if (keystoreFile.exists()) {
+        val props = Properties().apply { keystoreFile.inputStream().use { load(it) } }
+        signingConfigs.create("release") {
+            storeFile = file(props.getProperty("storeFile"))
+            storePassword = props.getProperty("storePassword")
+            keyAlias = props.getProperty("keyAlias")
+            keyPassword = props.getProperty("keyPassword")
+        }
+    } else {
+        signingConfigs.getByName("debug")
     }
 
     buildTypes {
         release {
-            // Sideload-Build: mit Debug-Key signiert, damit `adb install` ohne eigenen Keystore klappt
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = releaseSigning
             isMinifyEnabled = false
         }
     }

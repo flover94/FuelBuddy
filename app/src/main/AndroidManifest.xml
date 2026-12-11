@@ -35,6 +35,11 @@
                 android:resource="@xml/extension_info" />
         </service>
 
+        <!-- Update-Info für den Karoo/Companion-App: zeigt neue Releases von GitHub an -->
+        <meta-data
+            android:name="io.hammerhead.karooext.MANIFEST_URL"
+            android:value="https://github.com/flover94/FuelBuddy/releases/latest/download/manifest.json" />
+
         <!-- Tipps auf Datenfelder (nur über eigene PendingIntents erreichbar) -->
         <receiver
             android:name=".extension.ActionReceiver"
