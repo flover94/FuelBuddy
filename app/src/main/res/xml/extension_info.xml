@@ -10,25 +10,25 @@
         displayName="@string/field_carbs"
         description="@string/field_carbs_desc"
         graphical="true"
-        icon="@drawable/ic_carbs" />
+        icon="@drawable/ic_row_carbs" />
     <DataType
         typeId="fluid"
         displayName="@string/field_fluid"
         description="@string/field_fluid_desc"
         graphical="true"
-        icon="@drawable/ic_drink" />
+        icon="@drawable/ic_row_drink" />
     <DataType
         typeId="next"
         displayName="@string/field_next"
         description="@string/field_next_desc"
         graphical="true"
-        icon="@drawable/ic_timer" />
+        icon="@drawable/ic_row_timer" />
     <DataType
         typeId="compact"
         displayName="@string/field_compact"
         description="@string/field_compact_desc"
         graphical="true"
-        icon="@drawable/ic_fuel" />
+        icon="@drawable/ic_row_fuel" />
     <BonusAction actionId="log-food" displayName="@string/action_log_food" />
     <BonusAction actionId="log-drink" displayName="@string/action_log_drink" />
     <BonusAction actionId="log-active" displayName="@string/action_log_active" />

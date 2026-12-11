@@ -222,6 +222,7 @@ class FuelEngine(
             if (soon && r.rideTimeMs >= s.startDelayMin * 60_000L) {
                 val note = context.getString(
                     R.string.alert_climb_detail,
+                    Format.meters(climb.startDistance - positionM),
                     Format.km(climb.length),
                     climb.grade,
                 )
@@ -264,7 +265,7 @@ class FuelEngine(
             updated
         }
         if (logged == null) {
-            alert(ID_FEEDBACK, context.getString(R.string.alert_no_ride), null, 3_000, R.color.alert_neutral, R.drawable.ic_fuel)
+            alert(ID_FEEDBACK, context.getString(R.string.alert_no_ride), null, 3_000, R.color.alert_neutral, R.drawable.ic_row_fuel)
             return
         }
         emitSession(logged)
@@ -274,7 +275,7 @@ class FuelEngine(
             context.getString(R.string.alert_logged_detail, Format.int(logged.totalCarbs), Format.volume(logged.totalFluid)),
             2_500,
             R.color.alert_ok,
-            R.drawable.ic_check,
+            R.drawable.ic_row_check,
         )
         beep(BEEP_CONFIRM)
     }
@@ -289,7 +290,7 @@ class FuelEngine(
             last
         } ?: return
         ride.value?.let { emitSession(it) }
-        alert(ID_FEEDBACK, context.getString(R.string.alert_undone, removed.name), null, 2_500, R.color.alert_neutral, R.drawable.ic_fuel)
+        alert(ID_FEEDBACK, context.getString(R.string.alert_undone, removed.name), null, 2_500, R.color.alert_neutral, R.drawable.ic_row_fuel)
     }
 
     private fun cycleProduct() {
@@ -299,7 +300,7 @@ class FuelEngine(
         val idx = products.indexOfFirst { it.id == current?.id }
         val next = products[(idx + 1).mod(products.size)]
         activeProductId.value = next.id
-        alert(ID_FEEDBACK, context.getString(R.string.alert_active_product, next.label), describe(next), 2_000, R.color.alert_neutral, R.drawable.ic_fuel)
+        alert(ID_FEEDBACK, context.getString(R.string.alert_active_product, next.label), describe(next), 2_000, R.color.alert_neutral, R.drawable.ic_row_fuel)
     }
 
     // ---------------------------------------------------------------- Helfer
@@ -321,7 +322,7 @@ class FuelEngine(
         val carbs = ReminderPlanner.suggestedAmount(IntakeKind.FOOD, s, targets, r)
         val fluid = ReminderPlanner.suggestedAmount(IntakeKind.DRINK, s, targets, r)
         val title = when {
-            climbNote != null -> context.getString(R.string.alert_climb_title, Format.meters(climbNote.first), carbs)
+            climbNote != null -> context.getString(R.string.alert_climb_title, carbs)
             food && drink -> context.getString(R.string.alert_both_title, carbs, fluid)
             food -> context.getString(R.string.alert_food_title, carbs)
             else -> context.getString(R.string.alert_drink_title, fluid)
@@ -337,7 +338,7 @@ class FuelEngine(
             detail,
             s.alertDurationSec * 1000L,
             if (food) R.color.alert_food else R.color.alert_drink,
-            if (food) R.drawable.ic_carbs else R.drawable.ic_drink,
+            if (food) R.drawable.ic_row_carbs else R.drawable.ic_row_drink,
         )
         beep(if (food) BEEP_FOOD else BEEP_DRINK)
     }

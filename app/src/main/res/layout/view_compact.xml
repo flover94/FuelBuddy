@@ -42,7 +42,7 @@
             android:layout_weight="1"
             android:background="@color/compact_button"
             android:contentDescription="@string/cycle_product"
-            android:padding="10dp"
+            android:padding="3dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_row_cycle" />
     </LinearLayout>

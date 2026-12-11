@@ -19,13 +19,13 @@
     <string name="action_next_product">FuelBuddy: nächstes Produkt wählen</string>
     <string name="action_undo">FuelBuddy: letzten Eintrag löschen</string>
 
-    <string name="alert_food_title">Essen – Ziel %1$d g KH</string>
-    <string name="alert_drink_title">Trinken – Ziel %1$d ml</string>
+    <string name="alert_food_title">Essen: %1$d g KH</string>
+    <string name="alert_drink_title">Trinken: %1$d ml</string>
     <string name="alert_both_title">%1$d g KH + %2$d ml</string>
-    <string name="alert_climb_title">Anstieg in %1$s – jetzt %2$d g KH</string>
-    <string name="alert_climb_detail">%1$s mit %2$.1f %% – vorher essen</string>
-    <string name="alert_status_detail">Bisher %1$s g KH · %2$s · Feld antippen zum Loggen</string>
-    <string name="alert_logged">Geloggt: %1$s</string>
+    <string name="alert_climb_title">Anstieg: %1$d g KH</string>
+    <string name="alert_climb_detail">In %1$s: %2$s mit %3$.1f %%</string>
+    <string name="alert_status_detail">Bisher %1$s g KH · %2$s</string>
+    <string name="alert_logged">%1$s</string>
     <string name="alert_logged_detail">Gesamt %1$s g KH · %2$s</string>
     <string name="alert_undone">Gelöscht: %1$s</string>
     <string name="alert_active_product">Gewählt: %1$s</string>
