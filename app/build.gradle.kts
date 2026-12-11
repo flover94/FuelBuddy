@@ -15,8 +15,8 @@ android {
         applicationId = "app.fuelbuddy"
         minSdk = 26 // Karoo 2 (Android 8.1 = API 27) und Karoo 3; nötig für Autosize-Text
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.0.0"
+        versionCode = 11
+        versionName = "1.0.1"
     }
 
     // Offizielle Releases: eigener Schlüssel aus .signing/keystore.properties (nicht im Repo).
