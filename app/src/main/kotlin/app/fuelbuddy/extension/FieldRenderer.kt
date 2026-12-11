@@ -104,17 +104,19 @@ object FieldRenderer {
 
     fun render(context: Context, kind: FieldKind, m: FieldModel, config: ViewConfig): RemoteViews {
         val pkg = context.packageName
-        return if (kind == FieldKind.COMPACT && !m.small && m.cells.size == 3) {
+        // Im Seiten-Editor keine Tipp-Ziele: sonst fängt das Feld Langdruck/Ziehen ab und lässt sich nicht verschieben.
+        val tap = !config.preview
+        val views = if (kind == FieldKind.COMPACT && !m.small && m.cells.size == 3) {
             RemoteViews(pkg, R.layout.view_compact).apply {
                 val (carbs, fluid, next) = m.cells
-                column(context, R.id.col_carbs, R.id.carbs_value, R.id.carbs_sub, carbs, FuelAction.LOG_FOOD)
-                column(context, R.id.col_fluid, R.id.fluid_value, R.id.fluid_sub, fluid, FuelAction.LOG_DRINK)
+                column(context, R.id.col_carbs, R.id.carbs_value, R.id.carbs_sub, carbs, FuelAction.LOG_FOOD, tap)
+                column(context, R.id.col_fluid, R.id.fluid_value, R.id.fluid_sub, fluid, FuelAction.LOG_DRINK, tap)
                 val fg = textColor(context, next.status)
                 setTextViewText(R.id.txt_next, next.text)
                 setTextColor(R.id.txt_next, fg)
                 setInt(R.id.ico_next, "setColorFilter", fg)
                 setInt(R.id.row_next, "setBackgroundResource", bgRes(next.status))
-                setOnClickPendingIntent(R.id.row_next, pending(context, FuelAction.LOG_NEXT))
+                if (tap) setOnClickPendingIntent(R.id.row_next, pending(context, FuelAction.LOG_NEXT))
             }
         } else {
             val cell = m.cells.first()
@@ -134,25 +136,26 @@ object FieldRenderer {
                         setTextViewText(R.id.product_label, m.product)
                         setTextColor(R.id.product_label, fg)
                         setInt(R.id.product_icon, "setColorFilter", fg)
-                        setOnClickPendingIntent(R.id.product, pending(context, m.cycle))
+                        if (tap) setOnClickPendingIntent(R.id.product, pending(context, m.cycle))
                     } else {
                         setViewVisibility(R.id.product, View.INVISIBLE)
                     }
                 }
                 setInt(R.id.root, "setBackgroundResource", bgRes(cell.status))
-                setOnClickPendingIntent(R.id.root, pending(context, kind.tapAction))
+                if (tap) setOnClickPendingIntent(R.id.root, pending(context, kind.tapAction))
             }
         }
+        return views
     }
 
-    private fun RemoteViews.column(context: Context, col: Int, value: Int, sub: Int, cell: Cell, action: FuelAction) {
+    private fun RemoteViews.column(context: Context, col: Int, value: Int, sub: Int, cell: Cell, action: FuelAction, tap: Boolean) {
         val fg = textColor(context, cell.status)
         setTextViewText(value, cell.text)
         setTextColor(value, fg)
         setTextViewText(sub, cell.sub ?: "")
         setTextColor(sub, fg)
         setInt(col, "setBackgroundResource", bgRes(cell.status))
-        setOnClickPendingIntent(col, pending(context, action))
+        if (tap) setOnClickPendingIntent(col, pending(context, action))
     }
 
     // ------------------------------------------------------------------ Zellen
